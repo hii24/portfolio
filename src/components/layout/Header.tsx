@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/data";
 import { cn } from "@/lib/cn";
@@ -29,34 +30,34 @@ export function Header() {
             : "max-w-7xl bg-transparent h-14"
         )}
       >
-        <a
-          href="#top"
+        <Link
+          href="/"
           className="font-mono text-sm font-bold tracking-tight text-foreground"
           aria-label="Home"
         >
           {profile.shortName}
           <span className="text-accent">.</span>
-        </a>
+        </Link>
 
         <nav
           aria-label="Primary"
           className="hidden items-center gap-8 text-sm text-foreground-muted md:flex"
         >
-          <a href="/work" className="transition-colors hover:text-foreground">
+          <Link href="/work" className="transition-colors hover:text-foreground">
             Work
-          </a>
-          <a href="/blog" className="transition-colors hover:text-foreground">
+          </Link>
+          <Link href="/blog" className="transition-colors hover:text-foreground">
             Writing
-          </a>
-          <a href="/#experience" className="transition-colors hover:text-foreground">
+          </Link>
+          <Link href="/#experience" className="transition-colors hover:text-foreground">
             Experience
-          </a>
-          <a href="/#stack" className="transition-colors hover:text-foreground">
+          </Link>
+          <Link href="/#stack" className="transition-colors hover:text-foreground">
             Stack
-          </a>
-          <a href="/#contact" className="transition-colors hover:text-foreground">
+          </Link>
+          <Link href="/#contact" className="transition-colors hover:text-foreground">
             Contact
-          </a>
+          </Link>
         </nav>
 
         <a

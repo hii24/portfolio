@@ -1,8 +1,26 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+
+function generateParticles(count: number) {
+  const positions = new Float32Array(count * 3);
+  const scales = new Float32Array(count);
+  const randoms = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    // Hemisphere distribution biased toward sphere surface for nice depth
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(Math.random() * 2 - 1);
+    const r = 4 + Math.random() * 4;
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    positions[i * 3 + 2] = r * Math.cos(phi);
+    scales[i] = 0.5 + Math.random() * 1.5;
+    randoms[i] = Math.random();
+  }
+  return { positions, scales, randoms };
+}
 
 interface ParticlesProps {
   count?: number;
@@ -18,23 +36,10 @@ function Particles({
   const pointsRef = useRef<THREE.Points>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
-  const { positions, scales, randoms } = useMemo(() => {
-    const positions = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-    const randoms = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      // Hemisphere distribution biased toward sphere surface for nice depth
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 2 - 1);
-      const r = 4 + Math.random() * 4;
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-      scales[i] = 0.5 + Math.random() * 1.5;
-      randoms[i] = Math.random();
-    }
-    return { positions, scales, randoms };
-  }, [count]);
+  // Lazy-init via useState — runs exactly once, satisfies React purity rules
+  const [{ positions, scales, randoms }] = useState(() =>
+    generateParticles(count)
+  );
 
   useFrame((state) => {
     if (materialRef.current) {

@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   title: "Writing",
   description:
     "Notes from the AI-augmented engineering trenches by Serhii Valko — Claude Code workflows, MCP servers, performance, and the stuff that doesn't fit on a portfolio card.",
+  openGraph: {
+    title: "Writing · Serhii Valko",
+    description:
+      "Notes from the AI-augmented engineering trenches by Serhii Valko — Claude Code workflows, MCP servers, performance.",
+    type: "website",
+  },
 };
 
 function formatDate(iso: string) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useEffect, forwardRef, useImperativeHandle } from "react";
+import { useRef, useMemo, useState, forwardRef, useImperativeHandle } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { pipelinePhases } from "@/lib/data";
@@ -18,12 +18,12 @@ export interface PipelineSceneHandle {
 function Nodes() {
   const groupRef = useRef<THREE.Group>(null);
   const nodes = pipelinePhases;
-  const positions = useMemo(() => {
-    return nodes.map((_, i) => new THREE.Vector3((i - (nodes.length - 1) / 2) * 2.6, 0, 0));
-  }, [nodes.length, nodes]);
-
-  const colors = useMemo(
-    () => nodes.map((n) => new THREE.Color(n.color)),
+  const positions = useMemo(
+    () =>
+      nodes.map(
+        (_, i) =>
+          new THREE.Vector3((i - (nodes.length - 1) / 2) * 2.6, 0, 0)
+      ),
     [nodes]
   );
 
@@ -120,19 +120,22 @@ function Nodes() {
   );
 }
 
+function generateFlowingPositions(count: number) {
+  const arr = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    arr[i * 3] = (Math.random() - 0.5) * 14;
+    arr[i * 3 + 1] = (Math.random() - 0.5) * 4;
+    arr[i * 3 + 2] = (Math.random() - 0.5) * 4;
+  }
+  return arr;
+}
+
 function FlowingParticles() {
   const pointsRef = useRef<THREE.Points>(null);
   const count = 250;
 
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 14;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 4;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 4;
-    }
-    return arr;
-  }, []);
+  // Lazy-init via useState — runs once
+  const [positions] = useState(() => generateFlowingPositions(count));
 
   useFrame((state) => {
     if (!pointsRef.current) return;

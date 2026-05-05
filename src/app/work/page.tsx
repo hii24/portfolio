@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   title: "Work",
   description:
     "Production case studies and open-source projects by Serhii Valko — React, React Native, AI-augmented engineering.",
+  openGraph: {
+    title: "Work · Serhii Valko",
+    description:
+      "Production case studies and open-source projects by Serhii Valko — React, React Native, AI-augmented engineering.",
+    type: "website",
+  },
 };
 
 const accentMap = {

@@ -24,8 +24,6 @@ export function Pipeline() {
     const container = containerRef.current;
     if (!container) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const ctx = gsap.context(() => {
       // Drive scene phase + text panel opacity from scroll progress.
       // No GSAP timeline — direct progress-to-opacity math gives smoother transitions

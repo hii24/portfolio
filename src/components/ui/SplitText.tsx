@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn } from "@/lib/cn";
@@ -9,13 +9,15 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+type Tag = "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div";
+
 interface SplitTextProps {
   children: string;
   className?: string;
   delay?: number;
   stagger?: number;
   scrollTrigger?: boolean;
-  as?: "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div";
+  as?: Tag;
 }
 
 /**
@@ -74,7 +76,7 @@ export function SplitText({
 
   const words = children.split(" ");
 
-  const content = (
+  const inner = (
     <>
       {words.map((word, wi) => (
         <span
@@ -100,12 +102,68 @@ export function SplitText({
     </>
   );
 
-  return createElement(
-    as,
-    {
-      ref: containerRef,
-      className: cn("inline-block", className),
-    } as React.HTMLAttributes<HTMLElement> & { ref: React.RefObject<HTMLElement | null> },
-    content
-  );
+  const sharedClass = cn("inline-block", className);
+
+  // Avoid `createElement` + ref-prop pattern (lint complains about ref-during-render).
+  // Instead branch on the discriminated union — each branch attaches the ref via JSX.
+  const tagMap: Record<Tag, ReactElement> = {
+    h1: (
+      <h1
+        ref={containerRef as React.RefObject<HTMLHeadingElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </h1>
+    ),
+    h2: (
+      <h2
+        ref={containerRef as React.RefObject<HTMLHeadingElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </h2>
+    ),
+    h3: (
+      <h3
+        ref={containerRef as React.RefObject<HTMLHeadingElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </h3>
+    ),
+    h4: (
+      <h4
+        ref={containerRef as React.RefObject<HTMLHeadingElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </h4>
+    ),
+    p: (
+      <p
+        ref={containerRef as React.RefObject<HTMLParagraphElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </p>
+    ),
+    span: (
+      <span
+        ref={containerRef as React.RefObject<HTMLSpanElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </span>
+    ),
+    div: (
+      <div
+        ref={containerRef as React.RefObject<HTMLDivElement>}
+        className={sharedClass}
+      >
+        {inner}
+      </div>
+    ),
+  };
+
+  return tagMap[as];
 }
