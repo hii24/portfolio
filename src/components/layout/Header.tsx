@@ -42,16 +42,19 @@ export function Header() {
           aria-label="Primary"
           className="hidden items-center gap-8 text-sm text-foreground-muted md:flex"
         >
-          <a href="#work" className="transition-colors hover:text-foreground">
+          <a href="/work" className="transition-colors hover:text-foreground">
             Work
           </a>
-          <a href="#experience" className="transition-colors hover:text-foreground">
+          <a href="/blog" className="transition-colors hover:text-foreground">
+            Writing
+          </a>
+          <a href="/#experience" className="transition-colors hover:text-foreground">
             Experience
           </a>
-          <a href="#stack" className="transition-colors hover:text-foreground">
+          <a href="/#stack" className="transition-colors hover:text-foreground">
             Stack
           </a>
-          <a href="#contact" className="transition-colors hover:text-foreground">
+          <a href="/#contact" className="transition-colors hover:text-foreground">
             Contact
           </a>
         </nav>

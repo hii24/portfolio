@@ -27,33 +27,72 @@ export function Pipeline() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: reduce ? false : 0.6,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            // Drive R3F scene phase
-            const phase = self.progress * (pipelinePhases.length - 1);
-            sceneRef.current?.setPhase(phase);
-          },
+      // Drive scene phase + text panel opacity from scroll progress.
+      // No GSAP timeline — direct progress-to-opacity math gives smoother transitions
+      // without the timeline-tween + scrub interaction that was causing micro-stalls.
+      const N = pipelinePhases.length;
+      // Last 18% of scroll holds at the final phase so user can read it
+      const HOLD_FRACTION = 0.18;
+      // Crossfade window — fraction of each phase zone where the next phase fades in
+      const CROSSFADE = 0.18;
+
+      const trigger = ScrollTrigger.create({
+        trigger: container,
+        start: "top top",
+        end: "bottom bottom",
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const p = self.progress;
+          // Map scroll progress → phase, holding at last phase for the final HOLD_FRACTION
+          const phase =
+            p < 1 - HOLD_FRACTION
+              ? (p / (1 - HOLD_FRACTION)) * (N - 1)
+              : N - 1;
+
+          sceneRef.current?.setPhase(phase);
+
+          // Active phase index + intra-phase position (0..1 within current phase)
+          const activeIdx = Math.min(Math.floor(phase + 1e-6), N - 1);
+          const intra = phase - activeIdx;
+
+          phaseRefs.current.forEach((el, i) => {
+            if (!el) return;
+            let opacity = 0;
+            let y = 0;
+
+            if (i === activeIdx) {
+              // Outgoing — fade out only in the LAST CROSSFADE of this phase zone
+              if (intra > 1 - CROSSFADE) {
+                const t = (intra - (1 - CROSSFADE)) / CROSSFADE; // 0..1
+                opacity = 1 - t;
+                y = -t * 24;
+              } else {
+                opacity = 1;
+                y = 0;
+              }
+            } else if (i === activeIdx + 1) {
+              // Incoming — fade in during the LAST CROSSFADE of previous zone
+              if (intra > 1 - CROSSFADE) {
+                const t = (intra - (1 - CROSSFADE)) / CROSSFADE;
+                opacity = t;
+                y = (1 - t) * 24;
+              }
+            }
+
+            el.style.opacity = String(opacity);
+            el.style.transform = `translate3d(0, ${y}px, 0)`;
+          });
         },
       });
 
-      // Animate each text panel in/out as scroll progresses
+      // Initialize state for SSR
       phaseRefs.current.forEach((el, i) => {
         if (!el) return;
-        const start = i / pipelinePhases.length;
-        const peak = (i + 0.5) / pipelinePhases.length;
-        const end = (i + 1) / pipelinePhases.length;
-
-        tl.to(el, { opacity: 1, y: 0, duration: peak - start }, start);
-        if (i < pipelinePhases.length - 1) {
-          tl.to(el, { opacity: 0, y: -40, duration: end - peak }, peak);
-        }
+        el.style.opacity = i === 0 ? "1" : "0";
+        el.style.transform = "translate3d(0, 0, 0)";
       });
+
+      return () => trigger.kill();
     }, container);
 
     return () => ctx.revert();
@@ -63,7 +102,7 @@ export function Pipeline() {
     <section
       ref={containerRef}
       className="relative"
-      style={{ height: `${pipelinePhases.length * 100}vh` }}
+      style={{ height: `${pipelinePhases.length * 70}vh` }}
       aria-label="My AI-augmented engineering workflow"
     >
       <div className="sticky top-0 flex h-screen w-full flex-col overflow-hidden">

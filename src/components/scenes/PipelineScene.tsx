@@ -27,21 +27,31 @@ function Nodes() {
     [nodes]
   );
 
-  useFrame((state) => {
+  // Smoothed phase — eases the externally-driven scroll value to remove micro-jitter
+  const smoothPhase = useRef(0);
+  // Reusable temp vec to avoid allocs in useFrame
+  const tmpScale = useRef(new THREE.Vector3());
+
+  useFrame((state, delta) => {
     if (!groupRef.current) return;
     const t = state.clock.elapsedTime;
-    const phase = sceneState.phase;
+
+    // Damp the externally set phase toward target — kills snap on integer crossings
+    const target = sceneState.phase;
+    const damping = 1 - Math.exp(-delta * 12); // responsive but smooth
+    smoothPhase.current += (target - smoothPhase.current) * damping;
+    const phase = smoothPhase.current;
 
     groupRef.current.children.forEach((child, i) => {
       const distance = Math.abs(i - phase);
-      const focused = 1 - Math.min(distance, 1);
+      // Sharper falloff — only the closest node shines, others recede
+      const focused = Math.max(0, 1 - distance);
+      const focusedSharp = focused * focused; // ease-in for stronger contrast
 
-      // Active node scales up, others fade
-      const targetScale = 0.7 + focused * 0.6;
-      child.scale.lerp(
-        new THREE.Vector3(targetScale, targetScale, targetScale),
-        0.08
-      );
+      // Active node scales up, others shrink toward 0.4
+      const targetScale = 0.4 + focusedSharp * 0.9;
+      tmpScale.current.set(targetScale, targetScale, targetScale);
+      child.scale.lerp(tmpScale.current, 0.12);
 
       // Float bob — different per node
       child.position.y = Math.sin(t * 0.7 + i * 0.9) * 0.18;
@@ -49,27 +59,40 @@ function Nodes() {
       // Slight rotation
       (child as THREE.Group).rotation.y = t * 0.3 + i * 0.4;
 
-      // Inner mesh opacity
-      const inner = child.children[0] as THREE.Mesh;
-      const mat = inner?.material as THREE.MeshBasicMaterial | undefined;
-      if (mat) {
-        mat.opacity = 0.25 + focused * 0.55;
-        mat.color.lerp(colors[i], 0.1);
+      // Wireframe (outer) opacity — distance-based
+      const outer = (child as THREE.Group).children[0] as THREE.Mesh;
+      const outerMat = outer?.material as THREE.MeshBasicMaterial | undefined;
+      if (outerMat) {
+        outerMat.opacity = 0.05 + focused * 0.35;
+      }
+
+      // Inner solid core opacity & color
+      const inner = (child as THREE.Group).children[1] as THREE.Mesh;
+      const innerMat = inner?.material as THREE.MeshBasicMaterial | undefined;
+      if (innerMat) {
+        innerMat.opacity = 0.1 + focusedSharp * 0.7;
       }
     });
 
-    // Camera follow phase
+    // Smooth camera interpolation between adjacent node positions (no snap)
+    const phaseClamped = Math.max(0, Math.min(phase, positions.length - 1));
+    const lower = Math.floor(phaseClamped);
+    const upper = Math.min(lower + 1, positions.length - 1);
+    const frac = phaseClamped - lower;
+    const targetX =
+      positions[lower].x + (positions[upper].x - positions[lower].x) * frac;
+
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
-      positions[Math.round(phase)]?.x ?? 0,
-      0.06
+      targetX,
+      0.1
     );
     state.camera.position.z = THREE.MathUtils.lerp(
       state.camera.position.z,
-      6 - Math.sin(phase * Math.PI / nodes.length) * 1.2,
-      0.06
+      6 - Math.sin((phase / nodes.length) * Math.PI) * 1.2,
+      0.1
     );
-    state.camera.lookAt(positions[Math.round(phase)]?.x ?? 0, 0, 0);
+    state.camera.lookAt(targetX, 0, 0);
   });
 
   return (
@@ -93,61 +116,13 @@ function Nodes() {
           </mesh>
         </group>
       ))}
-
-      {/* Connecting lines between nodes */}
-      <ConnectingLines positions={positions} />
     </group>
-  );
-}
-
-function ConnectingLines({ positions }: { positions: THREE.Vector3[] }) {
-  const lineRef = useRef<THREE.LineSegments>(null);
-
-  const geometry = useMemo(() => {
-    const points: number[] = [];
-    for (let i = 0; i < positions.length - 1; i++) {
-      const a = positions[i];
-      const b = positions[i + 1];
-      // Subdivide for shimmer effect
-      const segments = 20;
-      for (let s = 0; s < segments; s++) {
-        const t1 = s / segments;
-        const t2 = (s + 1) / segments;
-        points.push(
-          a.x + (b.x - a.x) * t1,
-          0,
-          0,
-          a.x + (b.x - a.x) * t2,
-          0,
-          0
-        );
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(points, 3)
-    );
-    return geo;
-  }, [positions]);
-
-  useFrame((state) => {
-    if (!lineRef.current) return;
-    const mat = lineRef.current.material as THREE.LineBasicMaterial;
-    mat.opacity =
-      0.15 + Math.sin(state.clock.elapsedTime * 2) * 0.05;
-  });
-
-  return (
-    <lineSegments ref={lineRef} geometry={geometry}>
-      <lineBasicMaterial color="#00f7ff" transparent opacity={0.2} />
-    </lineSegments>
   );
 }
 
 function FlowingParticles() {
   const pointsRef = useRef<THREE.Points>(null);
-  const count = 800;
+  const count = 250;
 
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3);

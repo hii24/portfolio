@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -146,10 +147,60 @@ export function CaseStudies() {
                     ))}
                   </div>
                 </div>
+                <div data-reveal className="mt-8">
+                  <Link
+                    href={`/work/${cs.slug}`}
+                    className="group inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-foreground"
+                    style={{ color: accent }}
+                  >
+                    Read the full story
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden
+                      className="transition-transform group-hover:translate-x-1"
+                    >
+                      <path
+                        d="M5 12h14m-6-6 6 6-6 6"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
+                </div>
               </div>
             </article>
           );
         })}
+      </div>
+
+      <div className="mt-20 flex justify-center md:mt-32">
+        <Link
+          href="/work"
+          className="group inline-flex items-center gap-3 rounded-full border border-border bg-surface-elevated/40 px-6 py-3 text-sm font-medium text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground"
+        >
+          See all work — production + open-source
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden
+            className="transition-transform group-hover:translate-x-1"
+          >
+            <path
+              d="M5 12h14m-6-6 6 6-6 6"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
       </div>
     </section>
   );

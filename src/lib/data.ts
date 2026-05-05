@@ -56,6 +56,7 @@ export const pipelinePhases = [
 export const caseStudies = [
   {
     id: "01",
+    slug: "heart-rate-rn-migration",
     title: "React Native cold-start −25%",
     subtitle: "HealthTech · TenThousand",
     period: "2022 — 2023",
@@ -73,6 +74,7 @@ export const caseStudies = [
   },
   {
     id: "02",
+    slug: "cicd-pipeline-rebuild",
     title: "CI/CD: 15 min → <5 min",
     subtitle: "SaaS · SolidWay",
     period: "2023 — Present",
@@ -90,6 +92,7 @@ export const caseStudies = [
   },
   {
     id: "03",
+    slug: "component-library-3-squads",
     title: "Component library across 3 squads",
     subtitle: "SaaS · SolidWay",
     period: "2024 — Present",
