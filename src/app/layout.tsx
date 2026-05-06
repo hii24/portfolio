@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://valkoserhii.dev"),
+  metadataBase: new URL("https://serhiivalko.dev"),
   title: {
     default: "Serhii Valko · Frontend Engineer",
     template: "%s · Serhii Valko",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://valkoserhii.dev",
+    url: "https://serhiivalko.dev",
     siteName: "Serhii Valko",
     title: "Serhii Valko · Frontend Engineer",
     description:

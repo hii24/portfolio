@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { caseStudies } from "@/content/case-studies";
 import { posts } from "@/content/posts";
 
-const BASE_URL = "https://valkoserhii.dev";
+const BASE_URL = "https://serhiivalko.dev";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
